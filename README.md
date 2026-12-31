@@ -1,5 +1,5 @@
 # RTL-to-GDSII: 4-bit ALU
-
+![RTL-to-GDSII 4-bit ALU](layout/social-preview.png)
 A registered 4-bit ALU taken through an open-source ASIC design flow using Verilog, LibreLane, Yosys, OpenROAD and the SKY130 PDK.
 
 ## Design

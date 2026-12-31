@@ -1,5 +1,7 @@
 # RTL-to-GDSII: 4-bit ALU
+
 ![RTL-to-GDSII 4-bit ALU](layout/social-preview.png)
+
 A registered 4-bit ALU taken through an open-source ASIC design flow using Verilog, LibreLane, Yosys, OpenROAD and the SKY130 PDK.
 
 ## Design
@@ -11,7 +13,7 @@ A registered 4-bit ALU taken through an open-source ASIC design flow using Veril
 | `a`, `b` | input | 4 | Operands |
 | `op` | input | 3 | Operation select |
 | `result` | output | 4 | Registered result |
-| `carry` | output | 1 | Carry, borrow or shifted-out bit |
+| `carry` | output | 1 | Carry (ADD), borrow (SUB) or shifted-out bit (shift left only) |
 | `zero` | output | 1 | High when result is 0 |
 
 | `op` | Operation | `op` | Operation |
@@ -28,6 +30,24 @@ flowchart LR
     A[RTL] --> B[Simulation] --> C[Synthesis] --> D[Floorplan] --> E[Placement] --> F[CTS] --> G[Routing] --> H[Timing analysis] --> I[GDSII]
 ```
 
+## Results
+
+![Layout](layout/layout.png)
+
+| Metric | Value |
+|---|---|
+| PDK / cell library | SKY130A / sky130_fd_sc_hd |
+| Clock period | 10 ns (100 MHz) |
+| Die area | 70 × 70 µm |
+| Instance area | 2722.61 µm² |
+| Estimated total power | 0.159 mW |
+| Worst setup slack | +1.98 ns |
+| Worst hold slack | +1.93 ns |
+| Magic / KLayout DRC errors | 0 / 0 |
+| Routing DRC errors | 0 |
+| LVS errors | 0 |
+| Antenna violating nets | 0 |
+
 ## Repository structure
 
 | Path | Contents |
@@ -37,11 +57,13 @@ flowchart LR
 | `constraints/` | SDC timing constraints |
 | `config.yaml` | LibreLane configuration |
 | `synthesis/`, `floorplanning/`, `placement/`, `cts/`, `routing/`, `timing-analysis/` | Script to run the flow up to that stage |
-| `simulation/`, `reports/`, `layout/` | Outputs |
+| `simulation/` | Simulation instructions and outputs |
+| `reports/` | Flow metrics |
+| `layout/` | GDSII file and layout images |
 
 ## Getting started
 
-Requirements: Icarus Verilog for simulation, LibreLane (Nix or Docker) for the physical flow.
+Requirements: Icarus Verilog for simulation, LibreLane for the physical flow.
 
 ```bash
 git clone https://github.com/sachinC6/rtl-to-gdsii-flow.git
@@ -51,29 +73,21 @@ cd rtl-to-gdsii-flow
 iverilog -g2012 -o simulation/alu.out rtl/alu_4bit.v testbench/tb_alu_4bit.v
 vvp simulation/alu.out
 
-# Run up to synthesis
-bash synthesis/run.sh
-
-# Run the full flow
-librelane config.yaml
+# Run the full flow with Docker
+python3 -m pip install librelane==3.0.17
+python3 -m librelane --dockerized --run-tag full config.yaml
 ```
 
-## Targets
-
-| Parameter | Value |
-|---|---|
-| Clock period | 10 ns (100 MHz) |
-| Die area | 70 × 70 µm |
-| Placement density | 50% |
+The stage scripts (for example `bash synthesis/run.sh`) need a native (Nix) LibreLane install.
 
 ## Status
 
 - [x] RTL design
 - [x] RTL simulation (reset and 2048 input vectors)
-- [ ] Synthesis with SKY130
-- [ ] Place and route
-- [ ] Timing signoff
-- [ ] GDSII, reports and layout images
+- [x] Synthesis with SKY130
+- [x] Place and route
+- [x] Timing signoff
+- [x] GDSII, reports and layout images
 
 ## Author
 
